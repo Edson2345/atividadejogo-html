@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App de Jogos Online</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 20px; text-align: center; }
+    h1 { color: #333; }
+    .game { display: inline-block; margin: 20px; padding: 15px; background: #fff; border-radius: 8px; border: 1px solid #ccc; cursor: pointer; }
+    .game:hover { background: #e0e0e0; }
+    canvas { background: #000; border-radius: 8px; display: block; margin: 10px auto; }
+    #score { font-weight: bold; margin-top: 10px; }
+    button { margin-top: 10px; padding: 8px 12px; border-radius: 5px; border: none; background: #06b6d4; color: white; cursor: pointer; }
+    button:hover { background: #028090; }
+  </style>
+</head>
+<body>
+  <h1>App de Jogos Online</h1>
+
+  <div class="game" id="game1">
+    <h3>Jogo 1: Clique no alvo</h3>
+    <canvas id="canvas1" width="300" height="200"></canvas>
+  </div>
+
+  <div class="game" id="game2">
+    <h3>Jogo 2: Mova o quadrado</h3>
+    <canvas id="canvas2" width="300" height="200"></canvas>
+  </div>
+
+  <div id="score">Pontuação: 0</div>
+  <button id="resetScore">Resetar Pontuação</button>
+
+  <script>
+    let score = 0;
+    const scoreEl = document.getElementById('score');
+
+    function updateScore(points){
+      score += points;
+      scoreEl.textContent = 'Pontuação: ' + score;
+    }
+
+    // --- Jogo 1: Clique no alvo ---
+    const canvas1 = document.getElementById('canvas1');
+    const ctx1 = canvas1.getContext('2d');
+    let target = {x: Math.random()*280+10, y: Math.random()*180+10, r: 15};
+
+    function drawTarget(){
+      ctx1.clearRect(0,0,canvas1.width,canvas1.height);
+      ctx1.fillStyle = 'red';
+      ctx1.beginPath();
+      ctx1.arc(target.x,target.y,target.r,0,Math.PI*2);
+      ctx1.fill();
+    }
+    drawTarget();
+
+    canvas1.addEventListener('click', e=>{
+      const rect = canvas1.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const d = Math.hypot(mx-target.x, my-target.y);
+      if(d <= target.r){
+        updateScore(5);
+        target.x = Math.random()*280+10;
+        target.y = Math.random()*180+10;
+        drawTarget();
+      }
+    });
+
+    // --- Jogo 2: Mova o quadrado ---
+    const canvas2 = document.getElementById('canvas2');
+    const ctx2 = canvas2.getContext('2d');
+    let player = {x: 140, y: 90, w: 20, h: 20};
+
+    function drawPlayer(){
+      ctx2.clearRect(0,0,canvas2.width,canvas2.height);
+      ctx2.fillStyle = 'blue';
+      ctx2.fillRect(player.x,player.y,player.w,player.h);
+    }
+    drawPlayer();
+
+    document.addEventListener('keydown', e=>{
+      const step = 5;
+      if(e.key === 'ArrowUp' && player.y - step >= 0) player.y -= step;
+      if(e.key === 'ArrowDown' && player.y + step + player.h <= canvas2.height) player.y += step;
+      if(e.key === 'ArrowLeft' && player.x - step >= 0) player.x -= step;
+      if(e.key === 'ArrowRight' && player.x + step + player.w <= canvas2.width) player.x += step;
+      drawPlayer();
+      updateScore(1);
+    });
+
+    // Resetar pontuação
+    document.getElementById('resetScore').addEventListener('click', ()=>{
+      score = 0;
+      scoreEl.textContent = 'Pontuação: ' + score;
+    });
+  </script>
+</body>
+</html>
